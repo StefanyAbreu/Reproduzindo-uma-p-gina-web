@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comandas Restaurante Mineiro</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #000000; /* fundo preto */
+      color: #fff;
+    }
+    header {
+      background-color: #c62828; /* vermelho */
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+    header img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin-top: 10px;
+      border: 3px solid #ffeb3b; /* borda amarela */
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      padding: 1rem;
+      gap: 1rem;
+    }
+    .mesas {
+      flex: 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .mesa {
+      flex: 1 1 120px;
+      background-color: #ffeb3b; /* amarelo */
+      color: #000; /* texto preto */
+      border: 2px solid #c62828; /* vermelho */
+      border-radius: 8px;
+      text-align: center;
+      padding: 1rem;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .mesa:hover { background-color: #ffc107; } /* amarelo mais forte */
+    .mesa.livre { background-color: #ffeb3b; color:#000; }
+    .mesa.ocupada { background-color: #ff5722; color:#fff; } /* laranja avermelhado */
+    .mesa.conta { background-color: #c62828; color:#fff; }
+
+    .comanda {
+      flex: 1;
+      background-color: #1a1a1a; /* fundo escuro */
+      border: 2px solid #c62828; /* vermelho */
+      border-radius: 8px;
+      padding: 1rem;
+      min-width: 280px;
+      color: #fff;
+    }
+    .comanda h2 { margin-top: 0; }
+    .item { display: flex; justify-content: space-between; margin: 0.3rem 0; }
+    .cardapio {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 10px;
+    }
+    .cardapio button {
+      padding: 0.5rem;
+      border: none;
+      background-color: #c62828; /* vermelho */
+      color: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .cardapio button:hover { background-color: #ff5722; } /* hover laranja */
+    .total { font-weight: bold; margin-top: 1rem; }
+    .fechar-conta {
+      margin-top: 1rem;
+      background: #ffeb3b; /* amarelo */
+      color: #000; /* texto preto */
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .fechar-conta:hover { background-color: #ffc107; }
+    footer {
+      text-align: center;
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #c62828; /* vermelho */
+      color: #ffeb3b; /* amarelo */
+      font-weight: bold;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Restaurante Mineiro - Controle de Mesas</h1>
+    <img src="https://images.unsplash.com/photo-1600891964599-f61ba0e24092?fit=crop&w=1200&q=80" alt="Imagem Restaurante">
+  </header>
+
+  <div class="container">
+    <div class="mesas" id="mesas"></div>
+
+    <div class="comanda">
+      <h2 id="mesaSelecionada">Selecione uma mesa</h2>
+      <div id="itens"></div>
+      <div class="total">Total: R$ <span id="total">0,00</span></div>
+      <div class="cardapio">
+        <h3>Cardápio Mineiro</h3>
+        <button onclick="adicionarItem('Tutu de Feijão',25)">Tutu de Feijão - R$25</button>
+        <button onclick="adicionarItem('Frango com Quiabo',30)">Frango com Quiabo - R$30</button>
+        <button onclick="adicionarItem('Feijão Tropeiro',28)">Feijão Tropeiro - R$28</button>
+        <button onclick="adicionarItem('Torresmo Crocante',18)">Torresmo Crocante - R$18</button>
+        <button onclick="adicionarItem('Pão de Queijo (6)',12)">Pão de Queijo (6) - R$12</button>
+      </div>
+      <button onclick="fecharConta()" class="fechar-conta">Fechar Conta</button>
+    </div>
+  </div>
+
+  <footer>
+    2025 Criado por Stefany Abreu
+  </footer>
+
+  <script>
+    const mesas = [];
+    for (let i=1; i<=12; i++) {
+      mesas.push({numero:i, status:"livre", itens:[]});
+    }
+    let mesaAtual = null;
+
+    function renderMesas(){
+      const div = document.getElementById("mesas");
+      div.innerHTML="";
+      mesas.forEach(mesa => {
+        const el = document.createElement("div");
+        el.className = "mesa " + mesa.status;
+        el.innerHTML = `Mesa ${mesa.numero}<br><small>${mesa.status}</small>`;
+        el.onclick = () => selecionarMesa(mesa.numero);
+        div.appendChild(el);
+      });
+    }
+
+    function selecionarMesa(num){
+      mesaAtual = mesas.find(m => m.numero===num);
+      document.getElementById("mesaSelecionada").innerText = `Mesa ${mesaAtual.numero}`;
+      renderItens();
+    }
+
+    function adicionarItem(nome, preco){
+      if(!mesaAtual){alert("Selecione uma mesa!");return;}
+      mesaAtual.itens.push({nome, preco});
+      mesaAtual.status = "ocupada";
+      renderItens();
+      renderMesas();
+    }
+
+    function renderItens(){
+      const itensDiv = document.getElementById("itens");
+      itensDiv.innerHTML="";
+      let total = 0;
+      mesaAtual.itens.forEach((item, idx) => {
+        total += item.preco;
+        const div = document.createElement("div");
+        div.className="item";
+        div.innerHTML = `${item.nome} - R$${item.preco},00 <button onclick="removerItem(${idx})">X</button>`;
+        itensDiv.appendChild(div);
+      });
+      document.getElementById("total").innerText = total.toFixed(2).replace('.',',');
+    }
+
+    function removerItem(index){
+      mesaAtual.itens.splice(index,1);
+      if(mesaAtual.itens.length===0){mesaAtual.status="livre";}
+      renderItens();
+      renderMesas();
+    }
+
+    function fecharConta(){
+      if(!mesaAtual){return;}
+      mesaAtual.itens=[];
+      mesaAtual.status="livre";
+      document.getElementById("itens").innerHTML="";
+      document.getElementById("total").innerText="0,00";
+      renderMesas();
+    }
+
+    renderMesas();
+  </script>
+</body>
+</html>
